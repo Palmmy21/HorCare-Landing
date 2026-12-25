@@ -1,66 +1,62 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLanguage } from '../../i18n/useLanguage.js'
 import { Ic, P, HORCARE_URL } from '../shared.jsx'
 import { Building } from './Building.jsx'
-import { DEMO_URL } from './links.js'
-import { ROOMS, STATUS_LABEL } from './rooms.js'
+import { demoUrl } from './links.js'
+import { PLACES } from './places.js'
+import { Scene } from './Scenes.jsx'
 
 const baht = (n) => '฿' + n.toLocaleString('en-US')
+const SLIP = ['ให้ AI ตรวจสลิป', 'กำลังเทียบยอดและบัญชีผู้รับ']
 
-// What the owner can do about each room, and what the bill says once it is done.
-const ACTION = {
-  late: ['ส่งแจ้งเตือนทาง LINE', 'ส่งเตือนแล้ว กำลังรอผู้เช่าโอน'],
-  slip: ['ให้ AI ตรวจสลิป', 'กำลังเทียบยอดและบัญชีผู้รับ'],
-}
-const NOTE = {
-  paid: 'สลิปตรงยอด ลงบัญชีให้แล้ว',
-  slip: 'ผู้เช่าส่งสลิปมาแล้วทาง LINE',
-  late: 'เลยกำหนดชำระ 3 วัน',
+const noSubscribe = () => () => {}
+const linkedPlace = () => {
+  const wanted = new URLSearchParams(window.location.search).get('for')
+  return PLACES.some((p) => p.key === wanted) ? wanted : null
 }
 
-function RoomBill({ room, busy, onAct }) {
+function UnitBill({ place, unit, busy, onAct }) {
   const { t } = useLanguage()
-  const empty = room.status === 'empty'
+  const action = { late: place.action, slip: SLIP }[unit.status]
   return (
     <div className="bill" aria-live="polite">
       <div className="bill-head">
         <h2>
-          {t('ห้องเลขที่')} {room.no}
+          {t(place.unit)} {unit.label || unit.no}
         </h2>
-        <span className={'tag is-' + room.status}>{t(STATUS_LABEL[room.status])}</span>
+        <span className={'tag is-' + unit.status}>{t(place.labels[unit.status])}</span>
       </div>
-      {empty ? (
-        <p className="bill-empty">{t('ยังไม่มีผู้เช่า ลงประกาศห้องว่างจากระบบได้เลย ค่าเช่าเดือนละ')} {baht(room.rent)}</p>
+      {unit.status === 'empty' ? (
+        <p className="bill-empty">
+          {t(place.vacant)} {baht(unit.price)}
+        </p>
       ) : (
         <>
           <dl>
-            <div>
-              <dt>{t('ค่าเช่า')}</dt>
-              <dd>{baht(room.rent)}</dd>
-            </div>
-            <div>
-              <dt>
-                {t('ค่าไฟ')} <small>{room.elec} {t('หน่วย')}</small>
-              </dt>
-              <dd>{baht(room.elecBaht)}</dd>
-            </div>
-            <div>
-              <dt>
-                {t('ค่าน้ำ')} <small>{room.water} {t('หน่วย')}</small>
-              </dt>
-              <dd>{baht(room.waterBaht)}</dd>
-            </div>
+            {unit.lines.map(([label, detail, value]) => (
+              <div key={label}>
+                <dt>
+                  {t(label)}{' '}
+                  {detail && (
+                    <small>
+                      {detail[0]} {t(detail[1])}
+                    </small>
+                  )}
+                </dt>
+                <dd>{Array.isArray(value) ? `${value[0]} ${t(value[1])}` : t(value)}</dd>
+              </div>
+            ))}
             <div className="bill-total">
               <dt>{t('ยอดรวม')}</dt>
-              <dd>{baht(room.total)}</dd>
+              <dd>{baht(unit.total)}</dd>
             </div>
           </dl>
-          {ACTION[room.status] ? (
+          {action && (
             <button type="button" className="button bill-act" disabled={busy} onClick={onAct}>
-              {t(ACTION[room.status][busy ? 1 : 0])}
+              {t(action[busy ? 1 : 0])}
             </button>
-          ) : null}
-          <p className="bill-note">{t(NOTE[room.status])}</p>
+          )}
+          <p className="bill-note">{t(place.notes[unit.status])}</p>
         </>
       )}
     </div>
@@ -69,35 +65,44 @@ function RoomBill({ room, busy, onAct }) {
 
 export function Hero() {
   const { t } = useLanguage()
-  const [rooms, setRooms] = useState(ROOMS)
-  const [selected, setSelected] = useState(307)
+  // Ads and chat links can open on one property type: /?for=market
+  const linked = useSyncExternalStore(noSubscribe, linkedPlace, () => null)
+  const [chosen, setChosen] = useState(null)
+  const key = chosen || linked || 'dorm'
+  const [units, setUnits] = useState(() => Object.fromEntries(PLACES.map((p) => [p.key, p.units])))
+  const [picked, setPicked] = useState(() => Object.fromEntries(PLACES.map((p) => [p.key, p.start])))
   const [busy, setBusy] = useState([])
   const timers = useRef([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  const room = rooms.find((r) => r.no === selected)
-  const due = rooms.filter((r) => r.status !== 'empty')
-  const paid = due.filter((r) => r.status === 'paid')
-  const sum = (list) => list.reduce((n, r) => n + r.total, 0)
-  const collected = sum(paid)
-  const expected = sum(due)
+  const place = PLACES.find((p) => p.key === key)
+  const list = units[key]
+  const selected = picked[key]
+  const unit = list.find((u) => u.no === selected)
+  const select = (no) => setPicked((all) => ({ ...all, [key]: no }))
+  const sum = (items) => items.reduce((n, u) => n + u.total, 0)
+  const collected = sum(list.filter((u) => u.status === 'paid'))
+  const expected = sum(list.filter((u) => u.status !== 'empty'))
 
-  // Reminding a tenant (or checking a slip) settles the bill a moment later: the window lights up.
+  // Acting on a bill settles it a moment later: the light comes on.
   const settle = () => {
-    const no = selected
-    setBusy((b) => [...b, no])
+    const id = key + selected
+    setBusy((b) => [...b, id])
     timers.current.push(
       setTimeout(() => {
-        setRooms((list) => list.map((r) => (r.no === no ? { ...r, status: 'paid' } : r)))
-        setBusy((b) => b.filter((x) => x !== no))
+        setUnits((all) => ({
+          ...all,
+          [key]: all[key].map((u) => (u.no === selected ? { ...u, status: 'paid' } : u)),
+        }))
+        setBusy((b) => b.filter((x) => x !== id))
       }, 1500),
     )
   }
-  // The legend walks through the rooms that share a status.
+  // The legend walks through the units that share a status.
   const next = (status) => {
-    const list = rooms.filter((r) => r.status === status)
-    if (!list.length) return
-    setSelected(list[(list.findIndex((r) => r.no === selected) + 1) % list.length].no)
+    const same = list.filter((u) => u.status === status)
+    if (!same.length) return
+    select(same[(same.findIndex((u) => u.no === selected) + 1) % same.length].no)
   }
 
   return (
@@ -116,15 +121,20 @@ export function Hero() {
       ))}
       <div className="container hero-grid">
         <div className="hero-copy">
+          <div className="switch hero-switch" role="group" aria-label={t('เลือกแบบที่คุณดูแล')}>
+            {PLACES.map((p) => (
+              <button key={p.key} type="button" aria-pressed={p.key === key} onClick={() => setChosen(p.key)}>
+                {t(p.tab)}
+              </button>
+            ))}
+          </div>
           <h1>
-            <span className="hero-what">{t('ระบบจัดการหอพักและอพาร์ตเมนต์')}</span>{' '}
-            <span>{t('เห็นทั้งหอ')}</span> <span>{t('รู้ทุกห้อง')}</span>
+            <span className="hero-what">{t(place.what)}</span>{' '}
+            <span>{t(place.title[0])}</span> <span>{t(place.title[1])}</span>
           </h1>
-          <p>
-            {t('จดมิเตอร์ ออกบิลทั้งตึก ส่งเข้า LINE แล้วตรวจสลิปให้ ใครจ่ายแล้ว ใครยังค้าง ดูทีเดียวรู้')}
-          </p>
+          <p>{t(place.lead)}</p>
           <div className="actions">
-            <a className="button primary" href={DEMO_URL} target="_blank" rel="noreferrer" data-track="book_demo">
+            <a className="button primary" href={demoUrl(place.tab)} target="_blank" rel="noreferrer" data-track="book_demo">
               {t('จองเดโมฟรีกับทีม')}
             </a>
             <a className="button on-sky" href={HORCARE_URL} data-track="start_free">
@@ -142,38 +152,42 @@ export function Hero() {
         </div>
 
         <p className="hero-hint" aria-hidden="true">
-          {t('หอตัวอย่าง ลองกดที่ห้องไหนก็ได้')}
+          {t(place.hint)}
         </p>
-        <Building rooms={rooms} selected={selected} onSelect={setSelected} />
+        {key === 'dorm' ? (
+          <Building rooms={list} selected={selected} onSelect={select} />
+        ) : (
+          <Scene key={key} place={place} units={list} selected={selected} onSelect={select} />
+        )}
 
         <div className="hero-panel">
           <div className="month">
-            <span>{t('เก็บได้แล้วเดือนนี้')}</span>
+            <span>{t(place.period)}</span>
             <b>{baht(collected)}</b>
             <span className="month-bar" aria-hidden="true">
               <i style={{ width: (collected / expected) * 100 + '%' }} />
             </span>
             <small>
-              {collected === expected ? t('ครบทุกห้องแล้ว') : `${t('จากทั้งหมด')} ${baht(expected)}`}
+              {collected === expected ? t('เก็บครบแล้ว') : `${t('จากทั้งหมด')} ${baht(expected)}`}
             </small>
           </div>
-          <RoomBill key={room.no} room={room} busy={busy.includes(room.no)} onAct={settle} />
+          <UnitBill key={key + selected} place={place} unit={unit} busy={busy.includes(key + selected)} onAct={settle} />
         </div>
       </div>
       <div className="hero-ground">
         <div className="container">
-          <div className="legend" role="group" aria-label={t('ดูห้องตามสถานะ')}>
-            {Object.entries(STATUS_LABEL).map(([key, label]) => {
-              const count = rooms.filter((r) => r.status === key).length
+          <div className="legend" role="group" aria-label={t('ดูตามสถานะ')}>
+            {Object.entries(place.labels).map(([status, label]) => {
+              const count = list.filter((u) => u.status === status).length
               return (
-                <button key={key} type="button" disabled={!count} onClick={() => next(key)}>
-                  <i className={'is-' + key} />
+                <button key={status} type="button" disabled={!count} onClick={() => next(status)}>
+                  <i className={'is-' + status} />
                   {t(label)} <b>{count}</b>
                 </button>
               )
             })}
           </div>
-          <p>{t('หอตัวอย่าง ลองกดที่ห้องไหนก็ได้')}</p>
+          <p>{t(place.hint)}</p>
         </div>
       </div>
     </section>

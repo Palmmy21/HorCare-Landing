@@ -39,6 +39,22 @@ try {
   await page.locator('.bill-act').click()
   await page.waitForFunction(() => document.querySelectorAll('.bld-room.is-late').length === 2)
   assert.notEqual(await page.$eval('.month b', (e) => e.textContent), before)
+  // Property switch: each type swaps the headline, picture and bill, and still settles.
+  for (const [i, head, unit] of [
+    [2, /เห็นทุกตึก/, /ห้องเลขที่ 303/],
+    [3, /เห็นทั้งซอย/, /บ้านเลขที่ 3/],
+    [4, /เห็นทั้งตลาด/, /แผงเลขที่ C4/],
+    [5, /เห็นทุกหลัง/, /วิลล่า 2/],
+  ]) {
+    await page.locator(`.hero-switch button:nth-child(${i})`).click()
+    assert.match(await page.$eval('h1', (e) => e.textContent), head)
+    assert.match(await page.$eval('.bill h2', (e) => e.textContent), unit)
+    const paid = await page.$$eval('.unit.is-paid', (els) => els.length)
+    await page.locator('.bill-act').click()
+    await page.waitForFunction((n) => document.querySelectorAll('.unit.is-paid').length === n, {}, paid + 1)
+  }
+  await page.goto(base + '/?for=market', { waitUntil: 'networkidle0' })
+  assert.match(await page.$eval('h1', (e) => e.textContent), /เห็นทั้งตลาด/)
   // Walk the rent collection demo to its last step.
   for (let i = 0; i < 4; i++) await page.locator('.device-action').click()
   assert.equal(await page.$$eval('.progress .is-on', (els) => els.length), 5)
@@ -53,7 +69,7 @@ try {
   )
   await page.locator('details:first-child summary').click()
   assert.equal(await page.$eval('details', (e) => e.open), true)
-  results.push('Desktop: building, rent walkthrough, annual pricing/CTA, FAQ pass')
+  results.push('Desktop: building, property switch and links, rent walkthrough, annual pricing/CTA, FAQ pass')
   await page.setViewport({ width: 390, height: 844 })
   await page.goto(base, { waitUntil: 'networkidle0' })
   if (capture)
