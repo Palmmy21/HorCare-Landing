@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Link } from '../components/LocalizedLink.jsx'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
-import { Ic, P } from '../components/shared.jsx'
+import { Ic } from '../components/shared.jsx'
+import { JournalArt } from '../components/JournalArt.jsx'
 import { ARTICLES } from '../data/articles.js'
 export default function BlogList() {
   const { t } = useLanguage()
@@ -43,29 +44,18 @@ export default function BlogList() {
           <p className="sr-only" aria-live="polite">
             {articles.length}{' '}{t("บทความ")}{' '}</p>
           <div className="journal-grid">
-            {articles.map((a, i) => (
+            {articles.map((a) => (
               <Link
                 className="journal-card"
                 to={'/blog/' + a.slug}
                 key={a.slug}
               >
-                <div className={'journal-art art-' + (i % 3)}>
-                  <span>
-                    {
-                      [
-                        'PROPERTY\nPLAYBOOK',
-                        'LESS ADMIN.\nMORE LIFE.',
-                        'ROOM TO\nGROW.',
-                      ][i % 3]
-                    }
-                  </span>
-                  <Ic d={[P.home, P.doc, P.chart][i % 3]} size={64} />
-                </div>
+                <JournalArt index={ARTICLES.indexOf(a)} />
                 <div className="journal-meta">
                   <span>{' '}{t(a.cat)}{' '}</span>
                   <span>{' '}{t("อ่าน")}{' '}{a.min}{' '}{t("นาที")}{' '}</span>
                 </div>
-                <h2 style={{ fontSize: 21, lineHeight: 1.65 }}>{' '}{t(a.title)}{' '}</h2>
+                <h2>{' '}{t(a.title)}{' '}</h2>
                 <span className="journal-read">{' '}{t("อ่านบทความ")}{' '}<Ic d="M7 17 17 7M7 7h10v10" size={17} />
                 </span>
               </Link>

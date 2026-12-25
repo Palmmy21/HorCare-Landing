@@ -17,7 +17,6 @@ import { CookieConsent } from './components/CookieConsent.jsx'
 import { watchPage, trackPageView } from './lib/analytics.js'
 import './App.css'
 import './landing.css'
-import './positioning.css'
 
 function RouteEffects() {
   const { language, t } = useLanguage()

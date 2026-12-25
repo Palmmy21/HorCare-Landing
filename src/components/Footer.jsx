@@ -15,11 +15,10 @@ export function Footer() {
           <div>
             <Brand />
             <p>
-              Property, properly managed.
-              <br />{' '}{t("พื้นที่ของคุณ ดูแลง่ายกว่าที่เคย")}{' '}</p>
+{t("ระบบจัดการหอพักและอพาร์ตเมนต์")}<br />{t("พื้นที่ของคุณ ดูแลง่ายกว่าที่เคย")}</p>
           </div>
           <div>
-            <h2>{' '}{t("แพลตฟอร์ม")}{' '}</h2>
+            <h2>{' '}{t("ระบบ")}{' '}</h2>
             <Link to="/#solution">{' '}{t("ฟีเจอร์ทั้งหมด")}{' '}</Link>
             <Link to="/#getting-started">{t("เริ่มต้นใช้งาน")}</Link>
             <Link to="/#pricing">{' '}{t("แพ็กเกจและราคา")}{' '}</Link>
@@ -27,7 +26,7 @@ export function Footer() {
           </div>
           <div>
             <h2>{' '}{t("รู้จักให้มากขึ้น")}{' '}</h2>
-            <Link to="/blog">Property Journal</Link>
+            <Link to="/blog">{t('บทความ')}</Link>
             <Link to="/calculator">{' '}{t("คำนวณค่าน้ำค่าไฟ")}{' '}</Link>
             <Link to="/#faq">{' '}{t("คำถามที่พบบ่อย")}{' '}</Link>
           </div>
@@ -40,7 +39,6 @@ export function Footer() {
             {COMPANY.email && <a href={'mailto:' + COMPANY.email}>{COMPANY.email}</a>}
             <a href={DEMO_URL} target="_blank" rel="noreferrer" data-track="book_demo">{t('จองเดโมกับทีม HorCare')}</a>
             <Link to="/#trust">{t('ความปลอดภัยของข้อมูล')}</Link>
-            <span className="footer-note">{' '}{t("ระบบจัดการหอพักและอพาร์ตเมนต์")}{' '}</span>
           </div>
         </div>
         <div className="footer-bottom">
@@ -53,7 +51,6 @@ export function Footer() {
             <Link to="/privacy#cookies">{t('นโยบายคุกกี้')}</Link>
             <button type="button" className="footer-cookie" onClick={openConsentSettings}>{t('ตั้งค่าคุกกี้')}</button>
             <Link to="/terms">{' '}{t("เงื่อนไขการใช้งาน")}{' '}</Link>
-            <span>Made for your next chapter.</span>
           </div>
         </div>
       </div>

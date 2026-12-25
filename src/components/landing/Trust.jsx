@@ -1,3 +1,4 @@
+import { Phrases } from '../Phrases.jsx'
 import { useLanguage } from '../../i18n/useLanguage.js'
 import { Link } from '../LocalizedLink.jsx'
 import { Ic, P, LINE_URL } from '../shared.jsx'
@@ -11,7 +12,6 @@ const pillars = [
   [LOCK, 'เข้ารหัสทุกการเชื่อมต่อ', 'ข้อมูลรับส่งผ่าน HTTPS (TLS) ทั้งหมด และเก็บบนโครงสร้าง Google Cloud (Firebase)'],
   [CLOUD, 'สำรองข้อมูลอัตโนมัติทุกวัน', 'มีสำเนาสำรองแยกจากระบบหลัก หากเกิดเหตุผิดพลาดก็กู้คืนได้'],
   [KEY, 'คุมสิทธิ์ได้ทีละคน', 'ผู้ดูแลแต่ละคนเห็นเฉพาะอาคารที่ได้รับสิทธิ์ และมีประวัติการแก้ไขข้อมูลย้อนหลัง'],
-  [P.doc, 'ข้อมูลเป็นของคุณ', 'ส่งออกข้อมูลได้ทุกเมื่อ และขอให้ลบได้ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)'],
 ]
 
 /** Trust infrastructure: security, backup, who runs HorCare and how to reach them. */
@@ -28,31 +28,35 @@ export function Trust() {
     COMPANY.email && [P.mail, 'อีเมล', COMPANY.email, 'mailto:' + COMPANY.email, 'email'],
   ].filter(Boolean)
   return (
-    <section className="section lp-trust" id="trust">
+    <section className="section trust" id="trust">
       <div className="container">
-        <div className="section-heading centered" data-reveal>
-          <h2>
-            {t('ฝากข้อมูลหอไว้กับเรา')}
-            <br />
-            <span className="muted-heading">{t('อย่างสบายใจ')}</span>
-          </h2>
-          <p>{t('ข้อมูลผู้เช่าและเงินเข้าออกคือหัวใจของธุรกิจคุณ นี่คือวิธีที่เราดูแลมัน')}</p>
+        <div className="trust-top">
+          <div>
+            <h2>
+          <Phrases>{t('ข้อมูลหอเป็นของคุณ เอาออกได้ทุกเมื่อ')}</Phrases>
+        </h2>
+            <p className="lead">
+              {t('วันไหนอยากเปลี่ยนไปใช้เจ้าอื่น ก็ส่งออกข้อมูลไปได้ และขอให้ลบได้ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)')}
+            </p>
+          </div>
+          <ul className="trust-list" data-reveal>
+            {pillars.map(([icon, title, text]) => (
+              <li key={title}>
+                <Ic d={icon} size={26} />
+                <div>
+                  <h3>{t(title)}</h3>
+                  <p>{t(text)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="lp-trust-grid">
-          {pillars.map(([icon, title, text], i) => (
-            <li key={title} data-reveal style={{ '--i': i }}>
-              <Ic d={icon} size={24} />
-              <b>{t(title)}</b>
-              <span>{t(text)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="lp-company" data-reveal>
+        <div className="company">
           <div>
             <h3>{t('ใครอยู่เบื้องหลัง HorCare')}</h3>
             <p>{t('ทีมที่พัฒนาและดูแลระบบเอง คุยกับคนที่สร้างระบบได้โดยตรงทาง LINE ไม่ผ่านคอลเซ็นเตอร์')}</p>
             {facts.length > 0 && (
-              <dl className="lp-company-facts">
+              <dl className="company-facts">
                 {facts.map(([k, v]) => (
                   <div key={k}>
                     <dt>{t(k)}</dt>
@@ -61,13 +65,13 @@ export function Trust() {
                 ))}
               </dl>
             )}
-            <div className="lp-company-links">
+            <div className="company-links">
               <Link to="/privacy">{t('นโยบายความเป็นส่วนตัว')}</Link>
               <Link to="/privacy#cookies">{t('นโยบายคุกกี้')}</Link>
               <Link to="/terms">{t('เงื่อนไขการใช้งาน')}</Link>
             </div>
           </div>
-          <ul className="lp-contact-list">
+          <ul className="contact-list">
             {contacts.map(([icon, label, value, href, key]) => (
               <li key={label}>
                 <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" data-track={'contact_' + key}>
@@ -80,7 +84,7 @@ export function Trust() {
               </li>
             ))}
             {COMPANY.hours && (
-              <li className="lp-contact-hours">
+              <li className="contact-hours">
                 <small>{t('เวลาตอบกลับ')}</small> {t(COMPANY.hours)}
               </li>
             )}

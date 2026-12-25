@@ -4,9 +4,7 @@ export function Brand() {
   const { t } = useLanguage()
   return (
     <Link className="brand" to="/" aria-label={t("HorCare หน้าหลัก")}>
-      <span className="brand-logo">
-        <img src="/HORCARE%20small.png" width="64" height="64" alt="" />
-      </span>
+      <img className="brand-logo" src="/logo-mark.png" width="40" height="40" alt="" />
       <span>
         <span className="brand-hor">Hor</span>
         <span className="brand-care">Care</span>

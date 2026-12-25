@@ -1,5 +1,7 @@
 # Property Club — landing redesign
 
+> Superseded for layout, typography and components by the December 2026 redesign described in `DESIGN.md`. The palette, commercial facts and rules on sample data below still apply.
+
 Mode: Persuade. User requested a complete Gen Z, readable Thai sales page repositioning HorCare as a Property Management Platform, using Impeccable.
 
 FORM provenance: seed `a4124893`; scope `direction`; mode `persuade`; assigned direction index `3` (Property Club). The user subsequently approved the layout and explicitly pinned sky blue, green, blue/navy, and orange, overriding the initial palette. This later user instruction is the visual authority.
