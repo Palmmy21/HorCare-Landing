@@ -1,6 +1,6 @@
 # HorCare — Property Management Platform
 
-Thai sales website built with React and Vite. The user-approved Property Club layout uses sky blue, green, blue/navy, and orange, the exact supplied HorCare logo, and locally hosted Kanit/Sarabun fonts.
+Thai sales website built with React and Vite. The hero is an interactive dormitory where a lit window means the room has paid. It uses sky blue, green, navy and orange, the supplied HorCare logo, and self-hosted LINE Seed Sans TH and IBM Plex Sans Thai Looped fonts. See `DESIGN.md`.
 
 ## Development
 
@@ -22,7 +22,7 @@ $env:CAPTURE = '1'
 node scripts/qa-redesign.mjs
 ```
 
-Checks include pricing, example-property switching, FAQ, mobile navigation/Escape, calculator custom rates and room totals, article filtering, metadata, hydration, 320–1440px overflow, and no-JavaScript article rendering.
+Checks include pricing, the building and rent walkthrough, FAQ, mobile navigation/Escape, calculator custom rates and room totals, article filtering, metadata, hydration, 320–1440px overflow, and no-JavaScript article rendering.
 
 `npm.cmd run lint` also scans existing backend and shared helpers. At this redesign handoff it reports four pre-existing findings: two unused variables in `lib/line/postback.js` and two Fast Refresh export warnings in `src/components/shared.jsx`. Changed UI files pass targeted ESLint.
 
@@ -33,7 +33,7 @@ Checks include pricing, example-property switching, FAQ, mobile navigation/Escap
 - Articles: `src/data/articles.js`. New entries automatically join the build and sitemap.
 - Build: `scripts/ssg.mjs`; generates route-specific metadata, schemas, sitemap, and 404 page.
 - Pricing retains the existing offer: Free up to 250 rooms; HorCare ฿399/month or ฿2,990/year, up to 10 projects. Prices exclude VAT.
-- Sample portfolio figures are illustrative, labeled as sample data, and are not customer results.
+- Sample building figures are illustrative, labeled as sample data, and are not customer results.
 - Existing signup and LINE destinations are retained. The sales site does not add property-management backend features.
 - Hosting uses Vercel static routes with clean URLs, without a catch-all rewrite that would replace article HTML with the homepage.
 - Before using a different production domain, update `BASE_URL`, `index.html`, and `public/robots.txt`, then rebuild.
@@ -43,7 +43,7 @@ References: [Google Search guidance for developers](https://developers.google.co
 
 ## Fonts and social preview
 
-Fonts are under `public/fonts`, with their SIL Open Font Licenses. `node scripts/download-fonts.mjs` refreshes the Thai/Latin subsets from Google Fonts. `npm.cmd run generate:og` regenerates the 1200 × 630 social image from `public/og-image-template.html`; rebuild afterward to copy it into dist.
+Fonts are under `public/fonts`, with their SIL Open Font Licenses. `node scripts/download-fonts.mjs` refreshes the Thai/Latin subsets from the Fontsource npm packages. `npm.cmd run generate:og` regenerates the 1200 × 630 social image from `public/og-image-template.html`; rebuild afterward to copy it into dist.
 
 ## Impeccable
 

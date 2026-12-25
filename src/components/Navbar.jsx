@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Link } from '../components/LocalizedLink.jsx'
 import { Brand } from './Brand.jsx'
-import { Ic, HORCARE_URL } from './shared.jsx'
+import { HORCARE_URL } from './shared.jsx'
 import { DEMO_URL } from './landing/links.js'
 export function Navbar() {
   const { t, language, setLanguage } = useLanguage()
@@ -27,14 +27,13 @@ export function Navbar() {
     return () => document.removeEventListener('keydown', close)
   }, [])
   const links = [
-    [t("ระบบ"), '/#dormitory'],
+    [t("วิธีใช้งาน"), '/#dormitory'],
     [t("ย้ายข้อมูล"), '/#import'],
     [t("แพ็กเกจ"), '/#pricing'],
     [t("ความปลอดภัย"), '/#trust'],
     [t("บทความ"), '/blog'],
   ]
-  // Glass bar: tucks away while reading down, returns the moment you scroll up;
-  // tracks reading progress and the section in view.
+  // Tucks away while reading down, returns the moment you scroll up; tracks the section in view.
   useEffect(() => {
     const el = header.current
     if (!el) return
@@ -44,8 +43,6 @@ export function Navbar() {
     const update = () => {
       frame = 0
       const y = window.scrollY
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      el.style.setProperty('--scroll', max > 0 ? (y / max).toFixed(4) : '0')
       el.classList.toggle('is-scrolled', y > 12)
       if (Math.abs(y - lastY) > 6) {
         const hide = y > lastY && y > 240 && !openRef.current && !el.contains(document.activeElement)
@@ -75,7 +72,6 @@ export function Navbar() {
     <header className="site-header" ref={header}>
       <a className="skip-link" href="#main">{' '}{t("ข้ามไปเนื้อหา")}{' '}</a>
       <div className="container nav-inner">
-        <span className="nav-progress" aria-hidden="true" />
         <Brand />
         <nav
           className={`nav-links ${open ? 'is-open' : ''}`}
@@ -103,7 +99,7 @@ export function Navbar() {
             <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
           </div>
           <a className="login-link" href={HORCARE_URL}>{' '}{t("เข้าสู่ระบบ")}{' '}</a>
-          <a className="button primary nav-cta" href={DEMO_URL} target="_blank" rel="noreferrer" data-track="book_demo">{' '}{t("จองเดโม")}{' '}<Ic d="M7 17 17 7M7 7h10v10" size={17} />
+          <a className="button primary nav-cta" href={DEMO_URL} target="_blank" rel="noreferrer" data-track="book_demo">{' '}{t("จองเดโม")}{' '}
           </a>
           <button
             ref={toggle}

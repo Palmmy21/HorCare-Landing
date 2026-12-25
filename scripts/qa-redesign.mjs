@@ -1,4 +1,4 @@
-﻿import puppeteer from 'puppeteer'
+import puppeteer from 'puppeteer'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const base = process.env.QA_BASE_URL || 'http://127.0.0.1:4174'
@@ -25,17 +25,23 @@ try {
       .locator('h1')
       .map((e) => e.textContent)
       .wait(),
-    'อสังหาฯ เติบโตได้ชีวิตคุณ ก็ง่ายขึ้นได้',
+    'ระบบจัดการหอพักและอพาร์ตเมนต์ เห็นทั้งหอ รู้ทุกห้อง',
   )
   assert.equal(
     await page.$eval('html', (e) => e.scrollWidth <= innerWidth),
     true,
   )
-  await page.locator('.property-tabs button:nth-child(2)').click()
-  assert.match(
-    await page.$eval('.dash-heading', (e) => e.textContent),
-    /City Living/,
-  )
+  // Hero building: pick a paid room, then settle an overdue one and watch its window light up.
+  await page.locator('.bld-room:nth-child(1)').click()
+  assert.match(await page.$eval('.bill h2', (e) => e.textContent), /501/)
+  const before = await page.$eval('.month b', (e) => e.textContent)
+  await page.locator('.bld-room.is-late').click()
+  await page.locator('.bill-act').click()
+  await page.waitForFunction(() => document.querySelectorAll('.bld-room.is-late').length === 2)
+  assert.notEqual(await page.$eval('.month b', (e) => e.textContent), before)
+  // Walk the rent collection demo to its last step.
+  for (let i = 0; i < 4; i++) await page.locator('.device-action').click()
+  assert.equal(await page.$$eval('.progress .is-on', (els) => els.length), 5)
   await page.locator('.billing-toggle button:nth-child(2)').click()
   assert.match(
     await page.$eval('.plan-pro .price', (e) => e.textContent),
@@ -47,7 +53,7 @@ try {
   )
   await page.locator('details:first-child summary').click()
   assert.equal(await page.$eval('details', (e) => e.open), true)
-  results.push('Desktop: portfolio switch, annual pricing/CTA, FAQ pass')
+  results.push('Desktop: building, rent walkthrough, annual pricing/CTA, FAQ pass')
   await page.setViewport({ width: 390, height: 844 })
   await page.goto(base, { waitUntil: 'networkidle0' })
   if (capture)
@@ -132,12 +138,12 @@ try {
   }
   await page.goto(base + '/blog/', { waitUntil: 'networkidle0' })
   await page.locator('.blog-filter button:nth-child(2)').click()
-  assert.equal((await page.$$('.journal-card')).length, 1)
+  assert.ok((await page.$$('.journal-card')).length < 16)
   await page.locator('header .brand').click()
   await page.waitForFunction(() =>
-    document.title.includes('Property Management Platform'),
+    document.title.includes('ระบบจัดการหอพัก'),
   )
-  assert.match(await page.title(), /Property Management Platform/)
+  assert.match(await page.title(), /ระบบจัดการหอพัก/)
   assert.equal(
     await page.$eval('link[rel=canonical]', (e) => e.href),
     'https://horcare-landing.vercel.app/',

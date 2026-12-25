@@ -1,47 +1,40 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-const url =
-  'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Kanit:wght@600&family=Sriracha&display=swap'
-const response = await fetch(url, {
-  headers: {
-    'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-  },
-})
-if (!response.ok) throw new Error('Font CSS ' + response.status)
-const css = await response.text()
-mkdirSync('public/fonts', { recursive: true })
-let i = 0
-const blocks = [
-  ...css.matchAll(/\/\* (thai|latin) \*\/\s*(@font-face\s*\{[^}]+\})/g),
-]
-if (!blocks.length) throw new Error('Font CSS has no Thai/Latin subsets')
-const assets = new Map()
-let output =
-  '/* Anuphan, IBM Plex Sans Thai Looped, Kanit (wordmark), and Sriracha (hero word) from Google Fonts; SIL Open Font License. */\n'
-for (const match of blocks) {
-  let block = match[2]
-  const remote = block.match(/url\(([^)]+)\)/)[1]
-  let filename = assets.get(remote)
-  if (!filename) {
-    filename = 'font-' + ++i + '.woff2'
-    const file = await fetch(remote)
-    if (!file.ok) throw new Error('Font download ' + file.status)
-    writeFileSync(
-      'public/fonts/' + filename,
-      Buffer.from(await file.arrayBuffer()),
-    )
-    assets.set(remote, filename)
-  }
-  output += block.replace(remote, './' + filename) + '\n'
+// Refreshes the self-hosted fonts in public/fonts (the @font-face rules live in public/fonts/fonts.css).
+// LINE Seed Sans TH is not on Google Fonts, so every family comes from its Fontsource package on npm.
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const files = {
+  'line-seed-sans-th': [
+    ['files/line-seed-sans-th-thai-400-normal.woff2', 'line-seed-400.woff2'],
+    ['files/line-seed-sans-th-thai-700-normal.woff2', 'line-seed-700.woff2'],
+    ['LICENSE', 'lineseedsansth-OFL.txt'],
+  ],
+  'ibm-plex-sans-thai-looped': [
+    ['files/ibm-plex-sans-thai-looped-thai-400-normal.woff2', 'plex-looped-thai-400.woff2'],
+    ['files/ibm-plex-sans-thai-looped-latin-400-normal.woff2', 'plex-looped-latin-400.woff2'],
+    ['files/ibm-plex-sans-thai-looped-thai-600-normal.woff2', 'plex-looped-thai-600.woff2'],
+    ['files/ibm-plex-sans-thai-looped-latin-600-normal.woff2', 'plex-looped-latin-600.woff2'],
+    ['LICENSE', 'ibmplexsansthailooped-OFL.txt'],
+  ],
+  kanit: [
+    ['files/kanit-latin-600-normal.woff2', 'kanit-latin-600.woff2'],
+    ['LICENSE', 'kanit-OFL.txt'],
+  ],
 }
-writeFileSync('public/fonts/fonts.css', output)
-for (const family of ['anuphan', 'ibmplexsansthailooped', 'kanit', 'sriracha']) {
-  const license = await fetch(
-    'https://raw.githubusercontent.com/google/fonts/main/ofl/' +
-      family +
-      '/OFL.txt',
-  )
-  if (!license.ok) throw new Error('Font license download failed')
-  writeFileSync('public/fonts/' + family + '-OFL.txt', await license.text())
+
+const dir = mkdtempSync(join(tmpdir(), 'horcare-fonts-'))
+try {
+  writeFileSync(join(dir, 'package.json'), '{"private":true}')
+  execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...Object.keys(files).map((f) => '@fontsource/' + f)], {
+    cwd: dir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
+  for (const [family, list] of Object.entries(files))
+    for (const [from, to] of list) copyFileSync(join(dir, 'node_modules/@fontsource', family, from), join('public/fonts', to))
+} finally {
+  rmSync(dir, { recursive: true, force: true })
 }
-console.log('Self-hosted ' + assets.size + ' font subsets with licenses')
+console.log('Fonts refreshed in public/fonts')
