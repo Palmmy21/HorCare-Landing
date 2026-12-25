@@ -16,12 +16,9 @@ export function Features() {
       <div className="container features-grid">
         <div>
           <h2>
-          <Phrases>{t('เรื่องอื่นในหอ ก็อยู่ในที่เดียวกัน')}</Phrases>
-        </h2>
+            <Phrases>{t('งานรอบด้าน ก็อยู่ในที่เดียวกัน')}</Phrases>
+          </h2>
           <p className="lead">{t('ข้อมูลห้องกับผู้เช่ากรอกครั้งเดียว ใช้ต่อได้ทุกงาน ไม่ต้องพิมพ์ซ้ำ')}</p>
-          <p className="features-also">
-            <b>{t('มีคอนโด บ้านเช่า ตลาด หรือรีสอร์ทด้วย?')}</b> {t('ดูแลรวมในบัญชีเดียวกันได้ ทั้งแบบเก็บรายเดือน รายคืน และรายวัน')}
-          </p>
           <p className="fine">
             {t('LINE อัตโนมัติและ AI อยู่ในแพ็กเกจ HorCare Pro ขึ้นไป ส่วนการดูแลหลายสาขาอยู่ในแพ็กเกจ Business')}
           </p>

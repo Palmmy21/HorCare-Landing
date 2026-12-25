@@ -1,6 +1,6 @@
 ---
 name: HorCare — Lit Windows
-description: A dormitory owner's whole building at a glance. Sky blue, green, navy and orange.
+description: An owner's whole property at a glance. Sky blue, green, navy and orange.
 colors:
   page: "#ffffff"
   navy: "#12355b"
@@ -73,11 +73,13 @@ Wrap Thai headings in `<Phrases>`. Browsers break Thai at any word, which can sp
 
 The container is 1200px, with 40px gutters, 20px at 760px and below, and 16px at 370px and below. Breakpoints: 1180, 1080 (navigation), 900, 760, 420, 370.
 
-Landing order: building, before and after, one month you can click through, feature list, import service, pricing, data ownership, questions, articles, night street. Each section answers one question. Add to an existing section before adding a new one.
+Landing order: building, before and after, one month you can click through, billing cycles, feature list, import service, pricing, data ownership, questions, articles, night street. Each section answers one question. Add to an existing section before adding a new one.
 
 ## Components
 
 - **Building** (`landing/Building.jsx`, data in `landing/rooms.js`): every room is a real button with a spoken label. Totals are computed from the room data, so change `ROOMS` rather than the numbers.
+- **Property switch** (`landing/places.js`, `landing/Scenes.jsx`): dormitory, condo, houses, market and resort. Each has its own headline, picture and bill, and a lit unit always means paid. Link to one with `/?for=condo`, `house`, `market` or `resort`.
+- **Billing cycles** (`landing/Billing.jsx`): how monthly, daily and nightly collection work, each with its own demo link.
 - **Click-through demo** (`landing/Experience.jsx`): steps on the left, a sample screen on the right. The button inside the screen moves to the next step.
 - **Before and after** (`landing/BeforeAfter.jsx`): the notebook, spreadsheet, slip and chat owners use now, each joined to what replaces it.
 - **Article covers** (`JournalArt.jsx`): four drawings that repeat in order.

@@ -107,14 +107,14 @@ export default {
     'Sign up free, import rooms from Excel or let our team enter them, then send your first month’s bills.',
 
   // FAQ
-  'ทำมาเพื่อหอพักและอพาร์ตเมนต์ที่เก็บค่าเช่ารายเดือนเป็นหลัก ตั้งแต่ 10 ห้องไปจนถึงหลายร้อยห้อง และยังดูแลคอนโด บ้านเช่า อาคารพาณิชย์ รีสอร์ทแบบรายคืน และตลาดแบบเก็บรายวันในบัญชีเดียวกันได้ หากมีรูปแบบเฉพาะ จองเดโมทาง LINE เพื่อดูก่อนเริ่มใช้':
-    'It is built for monthly-rent dormitories and apartments, from 10 rooms to several hundred, and can also run condos, rental homes, commercial buildings, nightly resorts and daily-fee markets in the same account. If your setup is unusual, book a demo on LINE first.',
+  'ใช้ได้กับหอพัก อพาร์ตเมนต์ คอนโด บ้านเช่า และอาคารพาณิชย์ที่เก็บรายเดือน ตลาดและแผงค้าที่เก็บรายวัน รวมถึงรีสอร์ตที่คิดรายคืน ถ้าดูแลหลายแบบก็อยู่ในบัญชีเดียวกันได้ หากมีรูปแบบเฉพาะ จองเดโมทาง LINE เพื่อดูก่อนเริ่มใช้':
+    'It works for dormitories, apartments, condos, rental houses and commercial buildings billed monthly, for markets that collect daily, and for resorts that charge by the night. You can run several kinds in one account. If your setup is unusual, book a demo on LINE first.',
   'ข้อมูลของฉันปลอดภัยแค่ไหน มีการสำรองข้อมูลไหม?': 'How safe is my data? Is it backed up?',
   'ข้อมูลรับส่งผ่าน HTTPS ทั้งหมด เก็บบน Google Cloud (Firebase) มีการสำรองข้อมูลอัตโนมัติทุกวัน ผู้ดูแลแต่ละคนเห็นเฉพาะอาคารที่ได้รับสิทธิ์ และคุณขอส่งออกหรือลบข้อมูลได้ตาม PDPA':
     'All traffic is over HTTPS, data is stored on Google Cloud (Firebase) with automatic daily backups, each admin sees only the buildings they are granted, and you can export or delete your data under the PDPA.',
   'ไม่ต้องพิมพ์ใหม่ทั้งหมด นำเข้าห้องเองได้จากเทมเพลต Excel หรือส่งไฟล์ Excel รูปถ่ายสมุด หรือไฟล์จากโปรแกรมเดิมให้ทีมทาง LINE แล้วทีม HorCare จะลงข้อมูลห้องและผู้เช่าให้ (รวมในแพ็กเกจ HorCare Pro และ Business) จากนั้นตรวจด้วยกันก่อนออกบิลเดือนแรก':
     'You don’t have to re-type anything. Import rooms yourself from the Excel template, or send your Excel file, ledger photos or old-software export on LINE and the HorCare team will enter rooms and tenants for you (included with HorCare Pro and Business). Then we review it together before the first bill.',
-  'ระบบจัดการหอพักและอพาร์ตเมนต์ จดมิเตอร์ ออกบิลค่าน้ำค่าไฟ ส่งบิลและตรวจสลิปผ่าน LINE ทีมช่วยนำเข้าข้อมูลจาก Excel เริ่มใช้ฟรีสูงสุด 250 ห้อง จองเดโมได้เลย':
+  'ระบบจัดการหอพัก อพาร์ตเมนต์ คอนโด บ้านเช่า ตลาด และรีสอร์ต ออกบิลค่าน้ำค่าไฟ ส่งบิลและตรวจสลิปผ่าน LINE เก็บเงินได้ทั้งรายเดือน รายวัน รายคืน เริ่มใช้ฟรีสูงสุด 250 ห้อง':
     'Dormitory and apartment management: meter readings, utility bills, LINE billing and slip checks, with data import from Excel by our team. Free for up to 250 rooms. Book a demo.',
 
   'เนื้อหานโยบายอัปเดตล่าสุด: 1 มิถุนายน 2026': 'Policy last updated: June 1, 2026',

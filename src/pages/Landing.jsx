@@ -13,6 +13,7 @@ import { NightStreet } from '../components/landing/Building.jsx'
 import { ProofBand } from '../components/landing/Proof.jsx'
 import { BeforeAfter } from '../components/landing/BeforeAfter.jsx'
 import { Experience } from '../components/landing/Experience.jsx'
+import { Billing } from '../components/landing/Billing.jsx'
 import { Features } from '../components/landing/Features.jsx'
 import { ImportService } from '../components/landing/ImportService.jsx'
 import { Trust } from '../components/landing/Trust.jsx'
@@ -181,6 +182,7 @@ export default function Landing() {
         <ProofBand />
         <BeforeAfter />
         <Experience />
+        <Billing />
         <Features />
         <ImportService />
         <Pricing />

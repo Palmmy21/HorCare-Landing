@@ -1,6 +1,6 @@
 # HorCare — Property Management Platform
 
-Thai sales website built with React and Vite. The hero is an interactive dormitory where a lit window means the room has paid. It uses sky blue, green, navy and orange, the supplied HorCare logo, and self-hosted LINE Seed Sans TH and IBM Plex Sans Thai Looped fonts. See `DESIGN.md`.
+Thai sales website built with React and Vite. The hero is an interactive dormitory, condo, lane of houses, market or resort, where a lit unit has paid. Link straight to one with `/?for=market`. It uses sky blue, green, navy and orange, the supplied HorCare logo, and self-hosted LINE Seed Sans TH and IBM Plex Sans Thai Looped fonts. See `DESIGN.md`.
 
 ## Development
 
